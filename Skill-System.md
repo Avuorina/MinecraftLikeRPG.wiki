@@ -200,11 +200,11 @@ flowchart TD
     G -->|No| J{"Spread あり?"}
     H --> J
     J -->|Yes| K["指定範囲内でランダムに拡散"]
-    K --> L["地形スキャン<br>(浮いてたら下へ/埋まってたら上へ)"]
-    L --> SAFE{"安全か?<br>(safe_zone判定)"}
+    K --> L["地形スキャン<br>浮いてたら下へ/埋まってたら上へ"]
+    L --> SAFE{"安全か?<br>safe_zone判定"}
     SAFE -->|Yes| M["確定位置(SummonTarget)"]
-    SAFE -->|No (最大10回)| K
-    SAFE -->|No (10回満了)| M_COMPROMISE["基準点に妥協"]
+    SAFE -->|"No (最大10回)"| K
+    SAFE -->|"No (10回満了)"| M_COMPROMISE["基準点に妥協"]
     M_COMPROMISE --> M
     J -->|No| M
     M --> N["api:mob/summon で MOB 召喚"]
