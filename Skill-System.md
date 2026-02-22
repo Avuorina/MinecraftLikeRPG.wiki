@@ -185,7 +185,7 @@ MOBを召喚する。`api:mob/summon` を介して Bank データで召喚。
 | `Offset` | `[Double, Double, Double]` | ❌ | ローカル座標オフセット `[x, y, z]` |
 | `Spread` | Double | ❌ | ランダム拡散半径（ブロック数） |
 
-### 実行フロー
+### 処理フロー
 
 ```mermaid
 flowchart TD
@@ -194,18 +194,24 @@ flowchart TD
     B -->|Yes| C["api:Argument.ID をセット"]
     C --> D["#count = Count (デフォルト1)"]
     D --> LOOP["skill:summon/loop"]
-    LOOP --> E["マーカーを実行者位置に召喚"]
+    LOOP --> E["基準点(SummonOrigin)の決定"]
     E --> G{"Offset あり?"}
-    G -->|Yes| H["apply_offset でマーカーを移動"]
+    G -->|Yes| H["apply_offset で基準点を移動"]
     G -->|No| J{"Spread あり?"}
     H --> J
-    J -->|Yes| K["apply_spread でランダム拡散"]
-    J -->|No| M["api:mob/summon で MOB 召喚"]
-    K --> M
-    M --> N["マーカー削除"]
-    N --> O{"#count > 0?"}
-    O -->|Yes| LOOP
-    O -->|No| END["完了"]
+    J -->|Yes| K["指定範囲内でランダムに拡散"]
+    K --> L["地形スキャン<br>(浮いてたら下へ/埋まってたら上へ)"]
+    L --> SAFE{"安全か?<br>(safe_zone判定)"}
+    SAFE -->|Yes| M["確定位置(SummonTarget)"]
+    SAFE -->|No (最大10回)| K
+    SAFE -->|No (10回満了)| M_COMPROMISE["基準点に妥協"]
+    M_COMPROMISE --> M
+    J -->|No| M
+    M --> N["api:mob/summon で MOB 召喚"]
+    N --> O["マーカー削除"]
+    O --> P{"#count > 0?"}
+    P -->|Yes| LOOP
+    P -->|No| END["完了"]
 ```
 
 ### 使用例
